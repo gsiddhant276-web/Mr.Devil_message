@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MR.DEVIL 🔥</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{
+  background:black;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* Animated background */
+body::before{
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:linear-gradient(45deg,#6a00ff,#ff00ea,#ff0000,#00f7ff);
+  animation:move 10s linear infinite;
+  z-index:-1;
+  opacity:.2;
+}
+@keyframes move{
+  0%{transform:translate(-25%,-25%)}
+  50%{transform:translate(0%,0%)}
+  100%{transform:translate(-25%,-25%)}
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.logo{
+  text-align:center;
+  font-size:40px;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+
+.links a{
+  display:inline-block;
+  margin:10px;
+  padding:10px 20px;
+  background:#ff00ea;
+  color:white;
+  text-decoration:none;
+  border-radius:20px;
+  transition:.3s;
+}
+.links a:hover{background:#6a00ff}
+
+.card{
+  background:#111;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:10px;
+  border:none;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#ff00ea;
+  color:white;
+  margin-top:5px;
+}
+
+.message{
+  background:#222;
+  padding:10px;
+  border-radius:10px;
+  margin:10px 0;
+  position:relative;
+}
+
+.heart{
+  position:absolute;
+  right:10px;
+  top:10px;
+  cursor:pointer;
+}
+
+.reply{
+  margin-top:5px;
+  font-size:13px;
+  color:#00f7ff;
+}
+
+.admin{
+  background:#330033;
+  padding:20px;
+  margin-top:20px;
+  border-radius:15px;
+  display:none;
+}
+
+.counter{
+  text-align:center;
+  margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">🔥 MR.DEVIL 🔥</div>
+
+<div class="links">
+<a href="https://youtube.com/@mr.devil0ss?si=HuadKnBTJI6ZKV48" target="_blank">YouTube</a>
+<a href="https://discord.com/invite/2UesXBArV" target="_blank">Discord</a>
+<a href="https://www.instagram.com/mr.devil0ss?igsh=aHgxZHB4bXc3eTJ0" target="_blank">Instagram</a>
+</div>
+
+<div class="counter">
+Visitors: <span id="visitCount">0</span>
+</div>
+
+<div class="card">
+<h2>Send Me Message 😈</h2>
+<input id="name" placeholder="Your Name">
+<textarea id="msg" placeholder="Your Message"></textarea>
+<input type="file" id="imageUpload">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<div id="messages"></div>
+
+<div class="admin" id="adminPanel">
+<h2>⚠ ADMIN PANEL</h2>
+<button onclick="clearMessages()">Clear All Messages</button>
+</div>
+
+</div>
+
+<script>
+
+// Visitor Counter
+let count = localStorage.getItem("visits") || 0;
+count++;
+localStorage.setItem("visits", count);
+document.getElementById("visitCount").innerText = count;
+
+// Admin Mode
+if(window.location.search.includes("devil=admin")){
+  document.getElementById("adminPanel").style.display="block";
+}
+
+// Load Messages
+function loadMessages(){
+  let data = JSON.parse(localStorage.getItem("messages")||"[]");
+  document.getElementById("messages").innerHTML="";
+  data.forEach((m,i)=>{
+    let div=document.createElement("div");
+    div.className="message";
+    div.innerHTML=`
+      <b>${m.name}</b><br>
+      ${m.text}<br>
+      ${m.image?'<img src="'+m.image+'" width="100%">':''}
+      <div class="reply">${m.reply||""}</div>
+      <div class="heart" onclick="heart(${i})">❤️ ${m.likes||0}</div>
+      ${window.location.search.includes("devil=admin")?'<button onclick="reply('+i+')">Reply</button>':''}
+    `;
+    document.getElementById("messages").appendChild(div);
+  });
+}
+loadMessages();
+
+function sendMessage(){
+  let name=document.getElementById("name").value;
+  let text=document.getElementById("msg").value;
+  let file=document.getElementById("imageUpload").files[0];
+
+  if(!name||!text)return alert("Fill all!");
+
+  let reader=new FileReader();
+  reader.onload=function(){
+    let data=JSON.parse(localStorage.getItem("messages")||"[]");
+    data.push({name,text,image:reader.result,likes:0});
+    localStorage.setItem("messages",JSON.stringify(data));
+    loadMessages();
+  };
+  if(file)reader.readAsDataURL(file);
+  else reader.onload();
+}
+
+function heart(i){
+  let data=JSON.parse(localStorage.getItem("messages"));
+  data[i].likes++;
+  localStorage.setItem("messages",JSON.stringify(data));
+  loadMessages();
+}
+
+function reply(i){
+  let text=prompt("Reply:");
+  if(!text)return;
+  let data=JSON.parse(localStorage.getItem("messages"));
+  data[i].reply="Admin: "+text;
+  localStorage.setItem("messages",JSON.stringify(data));
+  loadMessages();
+}
+
+function clearMessages(){
+  if(confirm("Clear all?")){
+    localStorage.removeItem("messages");
+    loadMessages();
+  }
+}
+
+</script>
+</body>
+</html>
